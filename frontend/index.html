@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RFID Access Control Dashboard - Nhóm 13</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <!-- MÀN HÌNH ĐĂNG NHẬP -->
+  <div id="login-view" class="login-wrapper">
+    <div class="login-card">
+      <h2>🔐 RFID Access Control</h2>
+      <p class="muted">Hệ thống kiểm soát ra vào - Nhóm 13</p>
+      <form id="login-form">
+        <label>Email quản trị</label>
+        <input type="email" id="login-email" value="admin@hust.edu.vn" required />
+        <label>Mật khẩu</label>
+        <input type="password" id="login-password" value="admin123" required />
+        <button type="submit" class="btn-primary">Đăng nhập</button>
+      </form>
+      <p id="login-error" class="error-text"></p>
+    </div>
+  </div>
+
+  <!-- MÀN HÌNH DASHBOARD -->
+  <div id="app-view" class="hidden">
+    <header class="topbar">
+      <div>
+        <strong>RFID Access Control</strong>
+        <span class="badge-live" id="ws-status">● Realtime</span>
+      </div>
+      <div class="topbar-right">
+        <span id="admin-name">Admin</span>
+        <button id="btn-logout" class="btn-outline">Đăng xuất</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- THỐNG KÊ & THIẾT BỊ -->
+      <section class="cards-grid">
+        <div class="stat-card">
+          <div class="stat-label">Thiết bị đang theo dõi</div>
+          <div class="stat-value" id="devices-list">DOOR_01 (Đang tải...)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Tổng lượt quẹt (gần nhất)</div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Hợp lệ / Từ chối</div>
+          <div class="stat-value"><span id="stat-ok" class="text-ok">0</span> / <span id="stat-deny" class="text-err">0</span></div>
+        </div>
+      </section>
+
+      <!-- TABS -->
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="logs">Nhật ký ra vào (Realtime)</button>
+        <button class="tab-btn" data-tab="users">Người dùng &amp; Thẻ RFID</button>
+        <button class="tab-btn" data-tab="rules">Phân quyền khung giờ</button>
+      </nav>
+
+      <!-- TAB 1: NHẬT KÝ -->
+      <section id="tab-logs" class="tab-panel active">
+        <div class="toolbar">
+          <input type="text" id="log-search" placeholder="Tìm theo tên, MSSV hoặc UID thẻ..." />
+          <button id="btn-refresh-logs" class="btn-secondary">Làm mới</button>
+          <button id="btn-export-csv" class="btn-primary">Xuất CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>Mã UID</th>
+                <th>Họ tên</th>
+                <th>MSSV</th>
+                <th>Cửa</th>
+                <th>Kết quả</th>
+                <th>Ghi chú</th>
+              </tr>
+            </thead>
+            <tbody id="logs-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 2: NGƯỜI DÙNG & THẺ -->
+      <section id="tab-users" class="tab-panel">
+        <div class="two-col">
+          <form id="form-add-user" class="box">
+            <h3>Thêm người dùng mới</h3>
+            <input type="text" id="u-name" placeholder="Họ và tên" required />
+            <input type="text" id="u-code" placeholder="MSSV / Mã NV" required />
+            <input type="email" id="u-email" placeholder="Email" required />
+            <button type="submit" class="btn-primary">Thêm User</button>
+          </form>
+
+          <form id="form-add-card" class="box">
+            <h3>Cấp thẻ RFID cho User</h3>
+            <select id="c-user-id" required></select>
+            <input type="text" id="c-uid" placeholder="Mã UID thẻ (VD: A1B2C3D4)" required />
+            <button type="submit" class="btn-primary">Gán thẻ &amp; Đồng bộ</button>
+          </form>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Họ tên</th>
+                <th>MSSV</th>
+                <th>Mã thẻ UID</th>
+                <th>Trạng thái thẻ</th>
+                <th>Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: PHÂN QUYỀN KHUNG GIỜ -->
+      <section id="tab-rules" class="tab-panel">
+        <form id="form-add-rule" class="box inline-form">
+          <select id="r-user-id" required></select>
+          <input type="text" id="r-device-id" value="DOOR_01" required />
+          <input type="time" id="r-start" value="07:00" required />
+          <input type="time" id="r-end" value="18:00" required />
+          <button type="submit" class="btn-primary">Lưu &amp; Đồng bộ</button>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Người dùng</th>
+                <th>MSSV</th>
+                <th>Thiết bị</th>
+                <th>Giờ bắt đầu</th>
+                <th>Giờ kết thúc</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="rules-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+

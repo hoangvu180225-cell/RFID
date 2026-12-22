@@ -1,0 +1,13 @@
+node_modules/
+backend/node_modules/
+backend/.env
+*.log
+.DS_Store
+Thumbs.db
+
+# Tài liệu báo cáo, hướng dẫn & bảng linh kiện cá nhân
+Huong_Dan_Thuc_Hien_De_Tai_RFID.pdf
+NguyenVietDong.pdf
+linhkieniot.xlsx
+Báo cáo ProjectII.docx
+
