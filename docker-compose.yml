@@ -6,6 +6,7 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
       MYSQL_DATABASE: rfid_access_db
+      TZ: Asia/Ho_Chi_Minh
     ports:
       - "3307:3306"
     volumes:

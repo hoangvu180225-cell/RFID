@@ -50,13 +50,17 @@ CREATE TABLE IF NOT EXISTS Devices (
 CREATE TABLE IF NOT EXISTS Access_Rules (
   rule_id INT AUTO_INCREMENT PRIMARY KEY,
   user_id INT NOT NULL,
+  card_id INT NULL,
   device_id VARCHAR(50) NOT NULL,
   start_time TIME NOT NULL DEFAULT '00:00:00',
   end_time TIME NOT NULL DEFAULT '23:59:59',
+  days_of_week VARCHAR(20) NOT NULL DEFAULT '1,2,3,4,5,6,7',
+  weekly_schedule JSON NULL,
   is_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  INDEX idx_rules_user (user_id),
   CONSTRAINT fk_rules_user FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE,
-  CONSTRAINT fk_rules_device FOREIGN KEY (device_id) REFERENCES Devices(device_id) ON DELETE CASCADE,
-  UNIQUE KEY uq_user_device (user_id, device_id)
+  CONSTRAINT fk_rules_card FOREIGN KEY (card_id) REFERENCES RFID_Cards(card_id) ON DELETE CASCADE,
+  CONSTRAINT fk_rules_device FOREIGN KEY (device_id) REFERENCES Devices(device_id) ON DELETE CASCADE
 );
 
 -- 5. Bảng Access_Logs (Nhật ký lịch sử ra vào)
@@ -83,7 +87,7 @@ CREATE INDEX idx_logs_card_uid ON Access_Logs(card_uid);
 
 -- Tài khoản Admin & User mẫu (password_hash mẫu cần hash bằng bcrypt khi chạy thật)
 INSERT INTO Users (full_name, user_code, email, phone, password_hash, role, status) VALUES
-('Nguyen Viet Dong', '20235295', 'admin@hust.edu.vn', '0900000001', '$2b$10$examplehashforadmin123', 'ADMIN', 'ACTIVE'),
+('Admin', '20235295', 'admin@hust.edu.vn', '0900000001', '$2b$10$examplehashforadmin123', 'ADMIN', 'ACTIVE'),
 ('Phan Hoang Vu', '20235462', 'vu@hust.edu.vn', '0900000002', NULL, 'USER', 'ACTIVE'),
 ('Nguyen Duy Vuong', '20235463', 'vuong@hust.edu.vn', '0900000003', NULL, 'USER', 'LOCKED');
 

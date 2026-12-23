@@ -6,7 +6,7 @@
  *   - SIMULATION_MODE = false: Chạy với phần cứng thật (RC522 SPI, Relay, LED, Buzzer).
  */
 
-#define SIMULATION_MODE true  // Đổi thành false khi đã lắp đủ phần cứng
+#define SIMULATION_MODE false  // Đổi thành false khi đã lắp đủ phần cứng
 
 #include <WiFi.h>
 #include <PubSubClient.h>
@@ -20,9 +20,9 @@
 #endif
 
 // ==================== CẤU HÌNH MẠNG & THIẾT BỊ ====================
-const char* WIFI_SSID     = "YOUR_WIFI_SSID";
-const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
-const char* MQTT_HOST     = "192.168.1.100"; // IP máy tính chạy Backend/Mosquitto
+const char* WIFI_SSID     = "3 Chang Linh Ngu Lam";
+const char* WIFI_PASSWORD = "36363636";
+const char* MQTT_HOST     = "192.168.1.146"; // IP Wi-Fi LAN máy tính chạy Backend/Mosquitto
 const int   MQTT_PORT     = 1883;
 const char* MQTT_USER     = "";              // Để trống nếu allow_anonymous true
 const char* MQTT_PASS     = "";
@@ -124,6 +124,7 @@ void denyAccess(const char* reason) {
       digitalWrite(PIN_BUZZER, LOW);
       delay(100);
     }
+    consecutiveFailCount = 0; // Reset bộ đếm sau khi đã phát cảnh báo
   } else {
     digitalWrite(PIN_LED_RED, HIGH);
     digitalWrite(PIN_BUZZER, HIGH);

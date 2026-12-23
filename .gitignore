@@ -7,7 +7,12 @@ Thumbs.db
 
 # Tài liệu báo cáo, hướng dẫn & bảng linh kiện cá nhân
 Huong_Dan_Thuc_Hien_De_Tai_RFID.pdf
+Huong_Dan_Lap_Rap_Phan_Cung.pdf
 NguyenVietDong.pdf
 linhkieniot.xlsx
 Báo cáo ProjectII.docx
+Báo cáo IoT Nhóm 1.pdf
+firmware/.pio/
+firmware/.vscode/
+firmware/compile_commands.json
 

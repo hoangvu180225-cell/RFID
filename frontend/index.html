@@ -38,11 +38,20 @@
     </header>
 
     <main class="container">
+      <!-- CẢNH BÁO XÂM NHẬP REALTIME -->
+      <div id="intrusion-banner" class="alert-banner hidden">
+        <div>
+          <strong>⚠️ CẢNH BÁO XÂM NHẬP:</strong>
+          <span id="intrusion-text"></span>
+        </div>
+        <button id="btn-dismiss-alert" class="btn-outline" style="color:#fff;border-color:#fff;padding:4px 10px;font-size:12px;">Đã xử lý</button>
+      </div>
+
       <!-- THỐNG KÊ & THIẾT BỊ -->
       <section class="cards-grid">
-        <div class="stat-card">
-          <div class="stat-label">Thiết bị đang theo dõi</div>
-          <div class="stat-value" id="devices-list">DOOR_01 (Đang tải...)</div>
+        <div class="stat-card" style="grid-column: span 2;">
+          <div class="stat-label">Thiết bị kiểm soát &amp; Điều khiển từ xa</div>
+          <div id="devices-list" style="margin-top:6px;">Đang tải...</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Tổng lượt quẹt (gần nhất)</div>
@@ -58,15 +67,15 @@
       <nav class="tabs">
         <button class="tab-btn active" data-tab="logs">Nhật ký ra vào (Realtime)</button>
         <button class="tab-btn" data-tab="users">Người dùng &amp; Thẻ RFID</button>
-        <button class="tab-btn" data-tab="rules">Phân quyền khung giờ</button>
       </nav>
 
       <!-- TAB 1: NHẬT KÝ -->
       <section id="tab-logs" class="tab-panel active">
         <div class="toolbar">
-          <input type="text" id="log-search" placeholder="Tìm theo tên, MSSV hoặc UID thẻ..." />
+          <input type="text" id="log-search" placeholder="Tìm theo tên, CCCD hoặc UID thẻ..." />
           <button id="btn-refresh-logs" class="btn-secondary">Làm mới</button>
           <button id="btn-export-csv" class="btn-primary">Xuất CSV</button>
+          <button id="btn-clear-logs" class="btn-danger" style="padding:8px 14px;font-size:14px;">Xóa tất cả</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -75,10 +84,11 @@
                 <th>Thời gian</th>
                 <th>Mã UID</th>
                 <th>Họ tên</th>
-                <th>MSSV</th>
+                <th>CCCD</th>
                 <th>Cửa</th>
                 <th>Kết quả</th>
                 <th>Ghi chú</th>
+                <th></th>
               </tr>
             </thead>
             <tbody id="logs-tbody"></tbody>
@@ -91,15 +101,27 @@
         <div class="two-col">
           <form id="form-add-user" class="box">
             <h3>Thêm người dùng mới</h3>
-            <input type="text" id="u-name" placeholder="Họ và tên" required />
-            <input type="text" id="u-code" placeholder="MSSV / Mã NV" required />
+            <div class="combo" id="u-preset-wrap">
+              <input type="text" id="u-name" placeholder="Họ và tên" autocomplete="off" required />
+              <div id="u-preset-list" class="combo-list hidden"></div>
+            </div>
+            <input type="text" id="u-code" placeholder="Số CCCD" required />
             <input type="email" id="u-email" placeholder="Email" required />
             <button type="submit" class="btn-primary">Thêm User</button>
           </form>
 
           <form id="form-add-card" class="box">
             <h3>Cấp thẻ RFID cho User</h3>
-            <select id="c-user-id" required></select>
+            <div class="combo" id="c-user-combo-wrap">
+              <input type="text" id="c-user-combo" placeholder="Bấm để chọn hoặc gõ tên/CCCD..." autocomplete="off" required />
+              <input type="hidden" id="c-user-id" />
+              <div id="c-user-list" class="combo-list hidden"></div>
+            </div>
+            <div class="combo" id="c-device-combo-wrap">
+              <input type="text" id="c-device-combo" placeholder="Bấm để chọn hoặc gõ mã thiết bị..." autocomplete="off" required />
+              <input type="hidden" id="c-device-id" />
+              <div id="c-device-list" class="combo-list hidden"></div>
+            </div>
             <input type="text" id="c-uid" placeholder="Mã UID thẻ (VD: A1B2C3D4)" required />
             <button type="submit" class="btn-primary">Gán thẻ &amp; Đồng bộ</button>
           </form>
@@ -109,45 +131,60 @@
           <table>
             <thead>
               <tr>
-                <th>ID</th>
+                <th>STT</th>
                 <th>Họ tên</th>
-                <th>MSSV</th>
-                <th>Mã thẻ UID</th>
-                <th>Trạng thái thẻ</th>
-                <th>Hành động</th>
+                <th>CCCD</th>
+                <th>Trạng thái User</th>
+                <th>Thẻ RFID đã gắn</th>
               </tr>
             </thead>
             <tbody id="users-tbody"></tbody>
           </table>
         </div>
       </section>
-
-      <!-- TAB 3: PHÂN QUYỀN KHUNG GIỜ -->
-      <section id="tab-rules" class="tab-panel">
-        <form id="form-add-rule" class="box inline-form">
-          <select id="r-user-id" required></select>
-          <input type="text" id="r-device-id" value="DOOR_01" required />
-          <input type="time" id="r-start" value="07:00" required />
-          <input type="time" id="r-end" value="18:00" required />
-          <button type="submit" class="btn-primary">Lưu &amp; Đồng bộ</button>
-        </form>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Người dùng</th>
-                <th>MSSV</th>
-                <th>Thiết bị</th>
-                <th>Giờ bắt đầu</th>
-                <th>Giờ kết thúc</th>
-                <th>Trạng thái</th>
-              </tr>
-            </thead>
-            <tbody id="rules-tbody"></tbody>
-          </table>
-        </div>
-      </section>
     </main>
+  </div>
+
+  <!-- MODAL CHI TIẾT USER & THẺ -->
+  <div id="user-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-user-title">Chi tiết người dùng</h3>
+        <button id="btn-close-modal" class="btn-secondary">Đóng</button>
+      </div>
+      <div id="modal-user-info" class="modal-info"></div>
+      <div id="modal-user-actions" style="display:flex;gap:8px;margin-top:12px;"></div>
+      <h4 style="margin:14px 0 8px;">Danh sách thẻ RFID được gắn</h4>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã UID</th>
+              <th>Thiết bị</th>
+              <th>Khung giờ cho phép (24h)</th>
+              <th>Trạng thái</th>
+              <th>Hành động</th>
+            </tr>
+          </thead>
+          <tbody id="modal-cards-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CẤU HÌNH NGÀY TRONG TUẦN -->
+  <div id="schedule-modal" class="modal-backdrop hidden" style="z-index:60;">
+    <div class="modal-card" style="max-width:580px;">
+      <div class="modal-header">
+        <h3 id="schedule-modal-title">Lịch tuần theo từng ngày</h3>
+        <button id="btn-close-schedule" class="btn-secondary">Đóng</button>
+      </div>
+      <div id="schedule-days-wrap" class="days-table-wrap"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;">
+        <button id="btn-copy-mon" class="btn-secondary" type="button">Áp dụng Thứ 2 cho cả tuần</button>
+        <button id="btn-save-schedule" class="btn-primary">Lưu lịch tuần</button>
+      </div>
+    </div>
   </div>
 
   <script src="app.js"></script>

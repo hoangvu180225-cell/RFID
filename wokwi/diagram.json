@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "author": "Nhom 13 - IoT BTL",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay1",
+      "top": -40,
+      "left": 240,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_green",
+      "top": 120,
+      "left": 240,
+      "attrs": { "color": "green", "label": "Xanh (Hop le)" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_green",
+      "top": 200,
+      "left": 225,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_red",
+      "top": 120,
+      "left": 330,
+      "attrs": { "color": "red", "label": "Do (Tu choi)" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_red",
+      "top": 200,
+      "left": 315,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz1",
+      "top": -40,
+      "left": -180,
+      "attrs": { "volume": "0.5" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "note_rc522",
+      "top": 140,
+      "left": -240,
+      "attrs": {
+        "text": "RC522 (noi that):\n3.3V -> 3V3\nGND -> GND\nSDA -> GPIO 5\nSCK -> GPIO 18\nMOSI -> GPIO 23\nMISO -> GPIO 19\nRST -> GPIO 22"
+      }
+    }
+  ],
+  "connections": [
+    [ "relay1:VCC", "esp:5V", "red", [ "h-40", "v200" ] ],
+    [ "relay1:GND", "esp:GND.2", "black", [ "h-30", "v130" ] ],
+    [ "relay1:IN", "esp:26", "orange", [ "h-20", "v160" ] ],
+
+    [ "esp:27", "r_green:1", "green", [ "h-30", "v40", "h280" ] ],
+    [ "r_green:2", "led_green:A", "green", [ "v-10" ] ],
+    [ "led_green:C", "esp:GND.2", "black", [ "v10", "h-120" ] ],
+
+    [ "esp:14", "r_red:1", "red", [ "h-40", "v60", "h380" ] ],
+    [ "r_red:2", "led_red:A", "red", [ "v-10" ] ],
+    [ "led_red:C", "esp:GND.2", "black", [ "v20", "h-210" ] ],
+
+    [ "bz1:2", "esp:25", "purple", [ "v80", "h120" ] ],
+    [ "bz1:1", "esp:GND.1", "black", [ "v40", "h120" ] ]
+  ],
+  "dependencies": {}
+}
+
